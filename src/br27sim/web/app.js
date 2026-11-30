@@ -1504,20 +1504,20 @@
   }
   // pitch demo: the default dash alone on a dark page, sized to the window, with a few session buttons
   let demoOS = null;
-  const DEMO_LEAD = { oil: 61, overheat: 150 };
+  const DEMO_LEAD = { oil: 61, overheat: 130, charging: 62 };
   function renderDemo() {
     if (!window.BRDashOS) return;
     const r = S.simulatePi(params, S.PI_DEFAULTS);
     if (!demoOS) {
       demoOS = window.BRDashOS.mount($('demoScreen'), { spv, SU, tp, IMP }, { fit: true });
       demoOS.scenario('clean');
-      document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => {
-        const k = b.dataset.demo;
-        if (k === 'boot') { demoOS.reboot(); return; }
+      $('demoScen').value = 'clean';
+      $('demoScen').addEventListener('input', () => {
+        const k = $('demoScen').value;
         demoOS.scenario(k);
         if (DEMO_LEAD[k]) demoOS.skip(DEMO_LEAD[k]);       // jump close to the fault so it shows within seconds on camera
-        document.querySelectorAll('[data-demo]').forEach(x => { if (x.dataset.demo !== 'boot') x.setAttribute('aria-pressed', String(x === b)); });
-      }));
+      });
+      $('demoRestart').addEventListener('click', () => demoOS.reboot());
     }
     let bias = 64;
     try { bias = S.simulateBrakes(params, S.BRAKE_DEFAULTS).brakeFrontPct; } catch (e) { /* brake model optional here */ }

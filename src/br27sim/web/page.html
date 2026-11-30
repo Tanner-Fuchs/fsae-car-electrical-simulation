@@ -249,7 +249,8 @@ body.demo-mode main > .wrap { max-width: none; padding: 0; }
 #demoScreen .dev-btns button { padding: 14px 8px; }
 #demoScreen .dev-btns button b { font-size: 19px; }
 #demoScreen .dev-btns button span { display: none; }
-.demo-ctl { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.demo-ctl { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; font-size: 14px; color: #bdb5b1; }
+.demo-ctl select { width: auto; font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 8px; border: 1px solid #3a3030; background: #161212; color: #f1eeec; }
 .demo-ctl button { font: inherit; font-size: 14px; padding: 7px 16px; border-radius: 999px; border: 1px solid #3a3030; background: #161212; color: #f1eeec; cursor: pointer; }
 .demo-ctl button[aria-pressed="true"] { background: #6e1b1f; border-color: #d4b98a; }
 .demo-exit { position: fixed; top: 10px; right: 14px; font-size: 13px; color: #8c8480; text-decoration: none; padding: 4px 10px; border-radius: 999px; border: 1px solid #2c2424; opacity: 0; transition: opacity .25s; }
@@ -295,11 +296,15 @@ body.demo-mode main > .wrap { max-width: none; padding: 0; }
   <div class="demo-stage">
     <div class="demo-title"><b>Bobcat Dash</b><span>Simulated lap · 5 in, 800 × 480 driver display</span></div>
     <div id="demoScreen"></div>
-    <div class="demo-ctl" role="group" aria-label="Demo session">
-      <button type="button" data-demo="clean" aria-pressed="true">Clean lap</button>
-      <button type="button" data-demo="oil" aria-pressed="false">Oil pressure fault</button>
-      <button type="button" data-demo="overheat" aria-pressed="false">Overheating</button>
-      <button type="button" data-demo="boot">Restart</button>
+    <div class="demo-ctl">
+      <label for="demoScen">Demo</label>
+      <select id="demoScen">
+        <option value="clean">Normal laps (no faults)</option>
+        <option value="oil">Fault 1: low oil pressure (critical)</option>
+        <option value="overheat">Fault 2: coolant overheating (critical)</option>
+        <option value="charging">Fault 3: battery not charging (warning)</option>
+      </select>
+      <button type="button" id="demoRestart">Restart</button>
     </div>
   </div>
   <a class="demo-exit" href="#live">Exit demo</a>
