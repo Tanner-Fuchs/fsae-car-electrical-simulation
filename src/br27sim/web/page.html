@@ -232,6 +232,29 @@ nav.tabs a[aria-current="page"] { border-bottom-color: var(--gold); }
 .sev { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; } .sev::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--c); }
 .units { margin-left: auto; font-size: 12.5px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; } .units select { width: auto; padding: 3px 6px; font-size: 13px; }
 .foot { font-size: 12.5px; color: var(--ink-3); max-width: 80ch; }
+/* pitch demo: just the dash, sized to the window for screen recording */
+body.demo-mode header.top { display: none; }
+body.demo-mode { background: #0b0909; color: #f1eeec; margin: 0; overflow-x: hidden; }
+body.demo-mode main > .wrap { max-width: none; padding: 0; }
+.demo-stage { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 14px 16px; overflow-x: auto; }
+.demo-title { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.demo-title b { font-family: var(--f-display); font-size: 26px; letter-spacing: 0.06em; text-transform: uppercase; color: #d4b98a; }
+.demo-title span { font-size: 15px; color: #bdb5b1; }
+/* screen width: as big as the window allows, but never under 720 px (text stays readable) or over 1040 px (never fills the screen) */
+#demoScreen { --dw: clamp(720px, min(72vw, calc((100vh - 240px) * 1.6667)), 1040px); width: calc(var(--dw) + 28px); }
+#demoScreen .dev { grid-template-columns: minmax(0, 1fr); overflow: visible; }
+#demoScreen .dev-bezel { width: 100%; box-shadow: inset 0 0 0 3px #1e1e1e, 0 18px 50px rgba(0,0,0,0.55); }
+#demoScreen .dev-px { image-rendering: auto; }
+#demoScreen .dev-btns { grid-auto-flow: column; grid-template-columns: repeat(3, 1fr); max-width: 620px; width: 100%; justify-self: center; gap: 18px; }
+#demoScreen .dev-btns button { padding: 14px 8px; }
+#demoScreen .dev-btns button b { font-size: 19px; }
+#demoScreen .dev-btns button span { display: none; }
+.demo-ctl { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; font-size: 14px; color: #bdb5b1; }
+.demo-ctl select { width: auto; font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 8px; border: 1px solid #3a3030; background: #161212; color: #f1eeec; }
+.demo-ctl button { font: inherit; font-size: 14px; padding: 7px 16px; border-radius: 999px; border: 1px solid #3a3030; background: #161212; color: #f1eeec; cursor: pointer; }
+.demo-ctl button[aria-pressed="true"] { background: #6e1b1f; border-color: #d4b98a; }
+.demo-exit { position: fixed; top: 10px; right: 14px; font-size: 13px; color: #8c8480; text-decoration: none; padding: 4px 10px; border-radius: 999px; border: 1px solid #2c2424; opacity: 0; transition: opacity .25s; }
+.demo-exit:hover, .demo-exit:focus-visible { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
 </style>
 
@@ -257,6 +280,7 @@ nav.tabs a[aria-current="page"] { border-bottom-color: var(--gold); }
       <a href="#components">Components</a>
       <a href="#dash">Dash test</a>
       <a href="#inputs">Inputs</a>
+      <a href="#demo">Pitch demo</a>
     </nav>
   </div>
 </header>
@@ -267,6 +291,23 @@ nav.tabs a[aria-current="page"] { border-bottom-color: var(--gold); }
 <section class="view" id="v-live" hidden>
   <div class="livewrap"><div id="liveScreen"></div>
     <p class="foot" style="text-align:center">MODE switches displays, CLEAR clears a warning, MENU opens CAN data, the fault log and settings. Default dash setup, playing the simulated lap. To change the board, options or fault sessions, use Dash test.</p></div>
+</section>
+<section class="view" id="v-demo" hidden>
+  <div class="demo-stage">
+    <div class="demo-title"><b>Bobcat Dash</b><span>Simulated lap · 5 in, 800 × 480 driver display</span></div>
+    <div id="demoScreen"></div>
+    <div class="demo-ctl">
+      <label for="demoScen">Demo</label>
+      <select id="demoScen">
+        <option value="clean">Normal laps (no faults)</option>
+        <option value="oil">Fault 1: low oil pressure (critical)</option>
+        <option value="overheat">Fault 2: coolant overheating (critical)</option>
+        <option value="charging">Fault 3: battery not charging (warning)</option>
+      </select>
+      <button type="button" id="demoRestart">Restart</button>
+    </div>
+  </div>
+  <a class="demo-exit" href="#live">Exit demo</a>
 </section>
 <section class="view" id="v-car" hidden>
   <div class="view-head">

@@ -156,6 +156,7 @@
     }
     function layout() {
       const si = screenIn();
+      if (hooks.fit) { glass.style.width = ''; el.querySelector('.dev-size').hidden = true; return; }   // demo view: CSS sizes the screen to the window
       calIn.value = ppi; card.style.width = `${3.370 * ppi}px`;
       glass.style.width = `${si.w * ppi}px`;
       sizeNote.textContent = `Real size: ${si.diag} in screen, ${fmt(si.w * 25.4, 0)} × ${fmt(si.h * 25.4, 0)} mm${calibrated ? '' : ` (scale estimated for this ${guessPpi().dev})`}`;

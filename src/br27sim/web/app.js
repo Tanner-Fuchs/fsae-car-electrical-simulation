@@ -172,7 +172,7 @@
   }
 
   // ------------------------------------------------------------ routing
-  const VIEWS = ['live', 'car', 'engine', 'power', 'shutdown', 'can', 'faults', 'wiring', 'harness', 'components', 'dash', 'inputs'];
+  const VIEWS = ['live', 'car', 'engine', 'power', 'shutdown', 'can', 'faults', 'wiring', 'harness', 'components', 'dash', 'inputs', 'demo'];
   let currentView = 'live';
   function route() {
     const h = location.hash.replace('#', '');
@@ -185,6 +185,8 @@
     if (ring && currentView !== 'components') ring.stop();
     if (dashOS && currentView !== 'dash') dashOS.stop();
     if (liveOS && currentView !== 'live') liveOS.stop();
+    if (demoOS && currentView !== 'demo') demoOS.stop();
+    document.body.classList.toggle('demo-mode', currentView === 'demo');
     renderView(currentView);
   }
   function renderView(v) {
@@ -192,7 +194,7 @@
     try { renderViewInner(v); } catch (e) { console.error(e); window.BRShowError && window.BRShowError('the ' + v + ' tab', e); }
   }
   function renderViewInner(v) {
-    ({ live: renderLive, car: renderCar, engine: renderEngine, power: renderPower, shutdown: renderShutdown, can: renderCan, faults: renderFaults, wiring: renderWiring, harness: renderHarness, components: renderComponents, dash: renderDash, inputs: renderInputs })[v]();
+    ({ live: renderLive, car: renderCar, engine: renderEngine, power: renderPower, shutdown: renderShutdown, can: renderCan, faults: renderFaults, wiring: renderWiring, harness: renderHarness, components: renderComponents, dash: renderDash, inputs: renderInputs, demo: renderDemo })[v]();
   }
 
   const kv = (id, items) => { $(id).innerHTML = items.map(([k, v, cls]) => `<div><span>${k}</span><b class="${cls || ''}">${v}</b></div>`).join(''); };
@@ -1499,6 +1501,28 @@
     try { bias = S.simulateBrakes(params, S.BRAKE_DEFAULTS).brakeFrontPct; } catch (e) { /* brake model optional here */ }
     liveOS.set(r, R.lap, { biasPct: bias });
     if (currentView === 'live' && !document.hidden) liveOS.start(); else liveOS.stop();
+  }
+  // pitch demo: the default dash alone on a dark page, sized to the window, with a few session buttons
+  let demoOS = null;
+  const DEMO_LEAD = { oil: 61, overheat: 130, charging: 62 };
+  function renderDemo() {
+    if (!window.BRDashOS) return;
+    const r = S.simulatePi(params, S.PI_DEFAULTS);
+    if (!demoOS) {
+      demoOS = window.BRDashOS.mount($('demoScreen'), { spv, SU, tp, IMP }, { fit: true });
+      demoOS.scenario('clean');
+      $('demoScen').value = 'clean';
+      $('demoScen').addEventListener('input', () => {
+        const k = $('demoScen').value;
+        demoOS.scenario(k);
+        if (DEMO_LEAD[k]) demoOS.skip(DEMO_LEAD[k]);       // jump close to the fault so it shows within seconds on camera
+      });
+      $('demoRestart').addEventListener('click', () => demoOS.reboot());
+    }
+    let bias = 64;
+    try { bias = S.simulateBrakes(params, S.BRAKE_DEFAULTS).brakeFrontPct; } catch (e) { /* brake model optional here */ }
+    demoOS.set(r, R.lap, { biasPct: bias });
+    if (currentView === 'demo' && !document.hidden) demoOS.start(); else demoOS.stop();
   }
   function renderDash() {
     const r = S.simulatePi(params, DP), sel = r.sel, b = r.board, pico = !b.linux, o = r.o;
